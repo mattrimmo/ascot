@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Ascot — Day 5 · 20 June 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:      #1a4a2e;
+    --green-mid:  #2d6b44;
+    --gold:       #c9a84c;
+    --gold-light: #f0d98a;
+    --cream:      #faf7f0;
+    --ink:        #1a1814;
+    --muted:      #6b6355;
+    --border:     #ddd5c0;
+    --mono:       'JetBrains Mono', monospace;
+    --serif:      'Playfair Display', Georgia, serif;
+    --sans:       'Inter', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+
+  /* HEADER */
+  header {
+    background: var(--green);
+    padding: 1.5rem 1.25rem 1.25rem;
+    color: #fff;
+  }
+  .header-inner { max-width: 680px; margin: 0 auto; }
+  header h1 { font-family: var(--serif); font-size: clamp(1.5rem,5vw,2.2rem); font-style: italic; color: var(--gold-light); line-height: 1.1; }
+  .header-sub {
+    margin-top: .5rem;
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: rgba(255,255,255,.5);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .live-dot { color: #7effa0; display: flex; align-items: center; gap: .35rem; }
+  .live-dot::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #7effa0; animation: blink 1.6s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* BANKROLL */
+  .bankroll {
+    background: var(--green-mid);
+    padding: .75rem 1.25rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+  .bankroll > div { text-align: center; }
+  .bk-label { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: .2rem; }
+  .bk-val { font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--gold-light); }
+  .bk-val.pos { color: #7effa0; }
+  .bk-val.neg { color: #ff8888; }
+  .bk-input {
+    background: rgba(255,255,255,.15); border: 1px solid rgba(201,168,76,.4);
+    color: var(--gold-light); font-family: var(--mono); font-size: 1rem; font-weight: 600;
+    width: 80px; text-align: center; border-radius: 4px; padding: .25rem .3rem; outline: none;
+  }
+  .bk-input:focus { border-color: var(--gold); }
+
+  /* MAIN */
+  main { max-width: 680px; margin: 0 auto; padding: 1.25rem 1.25rem 5rem; }
+
+  /* NEXT RACE BANNER */
+  .next-banner {
+    background: var(--gold);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: .6rem 1rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--mono);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #countdown { font-size: .85rem; }
+
+  /* RACE CARD */
+  .race {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: opacity .3s;
+  }
+  .race.past { opacity: .5; }
+  .race.next { border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.12); }
+
+  /* RACE HEADER ROW */
+  .race-head {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem 1rem;
+    background: var(--green);
+    color: #fff;
+    cursor: pointer;
+  }
+  .race.next .race-head { background: linear-gradient(100deg, #1a4a2e, #2d6b44); }
+  .race.past .race-head { background: #2a2a2a; }
+  .race-time { font-family: var(--mono); font-size: .95rem; font-weight: 600; color: var(--gold); white-space: nowrap; min-width: 46px; }
+  .race-title { font-family: var(--serif); font-style: italic; font-size: .95rem; font-weight: 700; flex: 1; }
+  .race-tags { display: flex; gap: .3rem; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono); font-size: .6rem; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px;
+  }
+  .tg1 { background: var(--gold); color: var(--ink); }
+  .tg2 { background: rgba(255,255,255,.2); }
+  .tg3, .thcap, .tdist { background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+  .chevron { font-size: .75rem; color: rgba(255,255,255,.45); transition: transform .2s; margin-left: auto; }
+  .race.open .chevron { transform: rotate(180deg); }
+
+  /* RACE BODY */
+  .race-body { display: none; }
+  .race.open .race-body { display: block; }
+
+  /* THE PICK — hero element */
+  .pick-block {
+    background: var(--green);
+    color: #fff;
+    padding: 1rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .pick-label {
+    font-family: var(--mono); font-size: .62rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: .2rem;
+  }
+  .pick-horse { font-family: var(--serif); font-size: 1.45rem; font-weight: 900; font-style: italic; line-height: 1; }
+  .pick-detail { font-family: var(--mono); font-size: .78rem; color: rgba(255,255,255,.6); margin-top: .25rem; }
+  .pick-odds { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+  .pick-type-badge {
+    font-family: var(--mono); font-size: .68rem; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; padding: .25rem .65rem; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .type-win { background: var(--gold); color: var(--ink); }
+  .type-ew { background: rgba(255,255,255,.2); color: #fff; }
+  .pick-info { flex: 1; min-width: 160px; }
+  .pick-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+
+  .add-pick-btn {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 6px;
+    padding: .55rem 1.1rem; font-family: var(--mono); font-size: .78rem; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+    transition: background .12s; white-space: nowrap;
+  }
+  .add-pick-btn:hover { background: var(--gold-light); }
+  .add-pick-btn:disabled { background: rgba(255,255,255,.2); color: rgba(255,255,255,.5); cursor: default; }
+  .added-label { font-family: var(--mono); font-size: .72rem; color: #7effa0; display: none; }
+
+  /* STAKE PICKER in pick block */
+  .stake-picker { display: flex; align-items: center; gap: .35rem; }
+  .stake-picker label { font-family: var(--mono); font-size: .7rem; color: rgba(255,255,255,.5); }
+  .stake-picker select {
+    font-family: var(--mono); font-size: .8rem; background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 4px;
+    padding: .25rem .4rem; cursor: pointer; outline: none;
+  }
+
+  /* WHY section */
+  .why-block {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .83rem;
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  .why-label { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
+
+  /* ALTERNATIVES */
+  .alts-block { padding: .7rem 1rem; }
+  .alts-label { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+  .alt-row {
+    display: flex; align-items: center; gap: .6rem; padding: .4rem 0;
+    border-bottom: 1px solid #ece7da; font-size: .83rem;
+  }
+  .alt-row:last-child { border-bottom: none; }
+  .alt-horse { flex: 1; font-weight: 600; }
+  .alt-meta { font-size: .75rem; color: var(--muted); }
+  .alt-odds { font-family: var(--mono); font-size: .82rem; font-weight: 600; min-width: 40px; text-align: right; }
+  .alt-add {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 4px; padding: .2rem .55rem; font-family: var(--mono); font-size: .68rem;
+    font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: .05em;
+    transition: border-color .1s, color .1s; white-space: nowrap;
+  }
+  .alt-add:hover { border-color: var(--green); color: var(--green); }
+
+  /* RESULT ROW */
+  .result-row {
+    padding: .65rem 1rem;
+    background: #f5f1e8;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+  .result-label { font-family: var(--mono); font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .result-input {
+    font-family: var(--mono); font-size: .78rem; border: 1px solid var(--border);
+    border-radius: 4px; padding: .28rem .5rem; width: 150px; outline: none;
+    background: #fff;
+  }
+  .result-input:focus { border-color: var(--green); }
+  .result-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 4px;
+    padding: .28rem .65rem; font-family: var(--mono); font-size: .68rem;
+    font-weight: 600; text-transform: uppercase; letter-spacing: .05em; cursor: pointer;
+  }
+  .result-badge {
+    font-family: var(--mono); font-size: .7rem; font-weight: 700;
+    padding: .2rem .55rem; border-radius: 4px; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .r-won { background: #d4f0dd; color: #1a5c30; }
+  .r-lost { background: #f0d4d4; color: #5c1a1a; }
+  .r-placed { background: #d4e4f0; color: #1a3a5c; }
+
+  /* BETSLIP */
+  .slip-section { margin-top: 1.75rem; }
+  .slip-header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border);
+  }
+  .slip-title { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .slip-count { font-family: var(--mono); font-size: .72rem; font-weight: 700; color: var(--green); }
+
+  .slip-box { border: 2px solid var(--green); border-radius: 10px; overflow: hidden; }
+  .slip-body { min-height: 70px; }
+  .slip-empty { text-align: center; padding: 1.5rem; font-size: .83rem; color: var(--muted); font-style: italic; }
+
+  .slip-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto auto;
+    gap: .5rem;
+    align-items: center;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .83rem;
+  }
+  .slip-item:last-child { border-bottom: none; }
+  .slip-horse { font-weight: 700; font-size: .88rem; }
+  .slip-race { font-size: .7rem; color: var(--muted); }
+  .slip-badge { font-family: var(--mono); font-size: .65rem; font-weight: 700; padding: .15rem .4rem; border-radius: 3px; text-transform: uppercase; }
+  .sb-win { background: rgba(26,74,46,.1); color: var(--green); }
+  .sb-ew { background: rgba(45,74,122,.1); color: #2d4a7a; }
+  .slip-stake { font-family: var(--mono); font-size: .82rem; font-weight: 600; }
+  .slip-returns { font-family: var(--mono); font-size: .8rem; color: var(--green-mid); font-weight: 600; white-space: nowrap; }
+  .slip-rm { background: none; border: none; color: #ccc; cursor: pointer; font-size: .85rem; padding: .1rem .3rem; border-radius: 3px; }
+  .slip-rm:hover { color: #c00; }
+
+  .slip-footer {
+    background: #f5f1e8; border-top: 1px solid var(--border);
+    padding: .75rem 1rem;
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap;
+  }
+  .slip-totals { font-size: .82rem; }
+  .slip-totals strong { font-family: var(--mono); color: var(--green); font-size: .95rem; }
+  .clear-btn {
+    background: none; border: 1px solid #ccc; color: var(--muted);
+    border-radius: 4px; padding: .28rem .65rem; font-family: var(--mono); font-size: .68rem;
+    text-transform: uppercase; letter-spacing: .05em; cursor: pointer;
+  }
+  .clear-btn:hover { border-color: #c00; color: #c00; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    font-size: .7rem; color: var(--muted); text-align: center; line-height: 1.7;
+  }
+  .disclaimer a { color: var(--muted); }
+
+  @media (max-width: 520px) {
+    .pick-actions { width: 100%; }
+    .slip-item { grid-template-columns: 1fr auto auto auto; }
+    .slip-returns { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Royal Ascot — Day 5</h1>
+    <div class="header-sub">
+      <span>Sat 20 June 2026</span>
+      <span class="live-dot">Live</span>
+      <span id="clock"></span>
+    </div>
+  </div>
+</header>
+
+<div class="bankroll">
+  <div>
+    <div class="bk-label">Bankroll</div>
+    <input class="bk-input" type="number" id="bk" value="100" min="0" step="5" oninput="recalc()">
+  </div>
+  <div><div class="bk-label">Staked</div><div class="bk-val" id="bk-staked">£0.00</div></div>
+  <div><div class="bk-label">Pot. Returns</div><div class="bk-val" id="bk-returns">£0.00</div></div>
+  <div><div class="bk-label">P&L</div><div class="bk-val" id="bk-pl">£0.00</div></div>
+</div>
+
+<main>
+
+  <div class="next-banner">
+    <span id="next-label">⬇ Next race loading…</span>
+    <span id="countdown"></span>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 1 ══ -->
+  <div class="race open" id="r1" data-time="14:30">
+    <div class="race-head" onclick="toggle('r1')">
+      <span class="race-time">14:30</span>
+      <span class="race-title">Chesham Stakes</span>
+      <div class="race-tags"><span class="tag">Listed</span><span class="tag tdist">7f · 2yo</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Orthodox</div>
+          <div class="pick-detail">Hollywoodbets NAP · dominant debut at Salisbury, Havana Grey colt</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">5/2</span>
+          <span class="pick-type-badge type-win">Win</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r1" onchange="recalc()">
+              <option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>50</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r1" onclick="addPick('r1','Orthodox','14:30 Chesham','5/2','win')">+ Add to Slip</button>
+          <span class="added-label" id="added-r1">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        Professional debut performance — picked up stylishly from halfway at Salisbury without being asked a question. Faster Ascot ground will suit. Hollywoodbets NAP, with Carry The Flag (O'Brien) the only serious danger having finished 2nd to Coventry winner Great Barrier Reef.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Alternatives</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Carry The Flag</div><div class="alt-meta">William Hill NB · Aidan O'Brien · Group 3 runner-up Curragh</div></div>
+          <span class="alt-odds">3/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Carry The Flag','14:30 Chesham','3/1','ew',5)">+ Add</button>
+        </div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Ez Tina</div><div class="alt-meta">Paddy Power each-way pick</div></div>
+          <span class="alt-odds">7/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Ez Tina','14:30 Chesham','7/1','ew',5)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r1" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r1')">Log</button>
+        <span class="result-badge" id="rbadge-r1" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 2 ══ -->
+  <div class="race" id="r2" data-time="15:05">
+    <div class="race-head" onclick="toggle('r2')">
+      <span class="race-time">15:05</span>
+      <span class="race-title">Hardwicke Stakes</span>
+      <div class="race-tags"><span class="tag tg2">G2</span><span class="tag tdist">1m4f</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Ethical Diamond</div>
+          <div class="pick-detail">Sporting Life / ITV tip · first-time cheekpieces · Ryan Moore · 1pt win</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">10/1</span>
+          <span class="pick-type-badge type-ew">Each Way</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r2" onchange="recalc()">
+              <option>2</option><option>5</option><option selected>5</option><option>10</option><option>15</option><option>20</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r2" onclick="addPick('r2','Ethical Diamond','15:05 Hardwicke G2','10/1','ew')">+ Add to Slip</button>
+          <span class="added-label" id="added-r2">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        Ben Linfoot's standout selection. First-time cheekpieces plus Ryan Moore is a combination that regularly produces a step forward. At 10/1 each-way in a Group 2 with three places paid, this is genuine value — the alternative (Giavellotto, 5/2) is the market pick but offers limited reward.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Alternatives</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Giavellotto</div><div class="alt-meta">Paddy Power & Jason Weaver win pick · market leader</div></div>
+          <span class="alt-odds">5/2</span>
+          <span class="alt-meta">Win</span>
+          <button class="alt-add" onclick="addBet('Giavellotto','15:05 Hardwicke G2','5/2','win',10)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r2" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r2')">Log</button>
+        <span class="result-badge" id="rbadge-r2" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 3 ══ -->
+  <div class="race" id="r3" data-time="15:40">
+    <div class="race-head" onclick="toggle('r3')" style="background:linear-gradient(110deg,#1a4a2e,#2d6b44)">
+      <span class="race-time">15:40 ★</span>
+      <span class="race-title">Queen Elizabeth II Jubilee Stakes</span>
+      <div class="race-tags">
+        <span class="tag tg1">G1</span>
+        <span class="tag" style="background:var(--gold);color:var(--ink)">£1m</span>
+        <span class="tag tdist">6f</span>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block" style="background:linear-gradient(110deg,#1a4a2e,#2d6b44)">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Banker of the Day — NAP</div>
+          <div class="pick-horse">Joliestar</div>
+          <div class="pick-detail">William Hill NAP · Hollywoodbets NAP · Australian G1 sprinter · devastating turn of foot</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">8/13</span>
+          <span class="pick-type-badge type-win">Win</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r3" onchange="recalc()">
+              <option>10</option><option selected>20</option><option>25</option><option>30</option><option>50</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r3" onclick="addPick('r3','Joliestar','15:40 Jubilee G1','8/13','win')">+ Add to Slip</button>
+          <span class="added-label" id="added-r3">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        The clearest tip of the week — backed by every major column. Joliestar is an elite Australian sprinter, winner of the Newmarket Handicap and T.J. Smith Stakes at home. Southern Hemisphere speedsters have an exceptional Royal Ascot record (Black Caviar, Nature Strip). Straight six furlongs on good-to-firm ground is exactly her conditions. Bet your biggest stake of the day here.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Alternatives / dangers</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Satono Reve</div><div class="alt-meta">Paddy Power pick · strong Japanese raider — main threat to Joliestar</div></div>
+          <span class="alt-odds">4/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Satono Reve','15:40 Jubilee G1','4/1','ew',5)">+ Add</button>
+        </div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Lugal</div><div class="alt-meta">Second Japanese challenger</div></div>
+          <span class="alt-odds">8/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Lugal','15:40 Jubilee G1','8/1','ew',5)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r3" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r3')">Log</button>
+        <span class="result-badge" id="rbadge-r3" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 4 ══ -->
+  <div class="race" id="r4" data-time="16:20">
+    <div class="race-head" onclick="toggle('r4')">
+      <span class="race-time">16:20</span>
+      <span class="race-title">Jersey Stakes</span>
+      <div class="race-tags"><span class="tag tg3">G3</span><span class="tag tdist">7f · 3yo</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Saber Strike</div>
+          <div class="pick-detail">Consensus pick (WH + PP) · William Haggas · Listed winner dropping into G3</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">11/4</span>
+          <span class="pick-type-badge type-win">Win</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r4" onchange="recalc()">
+              <option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r4" onclick="addPick('r4','Saber Strike','16:20 Jersey G3','11/4','win')">+ Add to Slip</button>
+          <span class="added-label" id="added-r4">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        Saber Strike won the Listed King Charles II Stakes at Newmarket's Guineas meeting and was originally considered for the G1 Commonwealth Cup — dropping into G3 company gives him a significant class edge. William Haggas has had a strong week. Two of four tipsters on him as their main pick.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Value alternative — run alongside</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Colori Forever</div><div class="alt-meta">Sporting Life e/w tip · Marco Botti · improved massively last time · 4 places paid</div></div>
+          <span class="alt-odds">18/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Colori Forever','16:20 Jersey G3','18/1','ew',5)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r4" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r4')">Log</button>
+        <span class="result-badge" id="rbadge-r4" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 5 ══ -->
+  <div class="race" id="r5" data-time="17:00">
+    <div class="race-head" onclick="toggle('r5')">
+      <span class="race-time">17:00</span>
+      <span class="race-title">Wokingham Stakes</span>
+      <div class="race-tags"><span class="tag thcap">Heritage Hcap</span><span class="tag tdist">6f</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Completely Random</div>
+          <div class="pick-detail">Sporting Life e/w · C&D form · Stewards' Cup winner last August · 5 places paid</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">14/1</span>
+          <span class="pick-type-badge type-ew">Each Way</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r5" onchange="recalc()">
+              <option>2</option><option>5</option><option selected>5</option><option>10</option><option>15</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r5" onclick="addPick('r5','Completely Random','17:00 Wokingham','14/1','ew')">+ Add to Slip</button>
+          <span class="added-label" id="added-r5">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        The Wokingham is a huge-field sprint handicap — go each-way, bookmakers pay 5 places. Completely Random has C&D form (won over course and distance at Ascot in May) and won the Stewards' Cup at Goodwood last August in similar conditions. Ben Linfoot's Sporting Life pick. Don't back short-priced runners in this race.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Alternatives</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Ten Pounds</div><div class="alt-meta">Hollywoodbets pick · 3rd in this race 2025 · 2nd Listed at Carlisle</div></div>
+          <span class="alt-odds">16/1</span>
+          <span class="alt-meta">E/W</span>
+          <button class="alt-add" onclick="addBet('Ten Pounds','17:00 Wokingham','16/1','ew',5)">+ Add</button>
+        </div>
+        <div class="alt-row">
+          <div><div class="alt-horse">Binhareer</div><div class="alt-meta">Paddy Power win pick</div></div>
+          <span class="alt-odds">8/1</span>
+          <span class="alt-meta">Win</span>
+          <button class="alt-add" onclick="addBet('Binhareer','17:00 Wokingham','8/1','win',5)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r5" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r5')">Log</button>
+        <span class="result-badge" id="rbadge-r5" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 6 ══ -->
+  <div class="race" id="r6" data-time="17:35">
+    <div class="race-head" onclick="toggle('r6')">
+      <span class="race-time">17:35</span>
+      <span class="race-title">Golden Gates Stakes</span>
+      <div class="race-tags"><span class="tag thcap">Handicap</span><span class="tag tdist">1m2f · 3yo</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Spyce</div>
+          <div class="pick-detail">Paddy Power / Jason Weaver each-way pick · 3yo mile-and-a-quarter handicap</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">10/1</span>
+          <span class="pick-type-badge type-ew">Each Way</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r6" onchange="recalc()">
+              <option>2</option><option selected>5</option><option>10</option><option>15</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r6" onclick="addPick('r6','Spyce','17:35 Golden Gates','10/1','ew')">+ Add to Slip</button>
+          <span class="added-label" id="added-r6">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        Thin coverage from tippers on this race — Spyce is the lone flagged selection. It's a 3yo handicap over 1m2f where pace and draw matter alongside form. Each-way only at 10/1 or better. If the price has shortened significantly, consider skipping and saving the stake for the Queen Alexandra.
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r6" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r6')">Log</button>
+        <span class="result-badge" id="rbadge-r6" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ RACE 7 ══ -->
+  <div class="race" id="r7" data-time="18:10">
+    <div class="race-head" onclick="toggle('r7')">
+      <span class="race-time">18:10</span>
+      <span class="race-title">Queen Alexandra Stakes</span>
+      <div class="race-tags"><span class="tag tdist">2m5½f · Closer</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="race-body">
+
+      <div class="pick-block">
+        <div class="pick-info">
+          <div class="pick-label">⭐ Recommended Bet</div>
+          <div class="pick-horse">Le Destrier</div>
+          <div class="pick-detail">Paddy Power pick · Willie Mullins · chased Classic winner in Scandinavia · drops in grade</div>
+        </div>
+        <div class="pick-actions">
+          <span class="pick-odds">7/2</span>
+          <span class="pick-type-badge type-win">Win</span>
+          <div class="stake-picker">
+            <label>£</label>
+            <select id="stake-r7" onchange="recalc()">
+              <option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option>
+            </select>
+          </div>
+          <button class="add-pick-btn" id="btn-r7" onclick="addPick('r7','Le Destrier','18:10 Queen Alexandra','7/2','win')">+ Add to Slip</button>
+          <span class="added-label" id="added-r7">✓ Added</span>
+        </div>
+      </div>
+
+      <div class="why-block">
+        <div class="why-label">Why this pick</div>
+        The Queen Alexandra is the longest Flat race in Britain at 2m5½f. Willie Mullins is the master of this trip — his runners in extreme-distance races command huge respect. Le Destrier dropped in grade and brings form of chasing home a Classic winner. Great way to close out the day.
+      </div>
+
+      <div class="alts-block">
+        <div class="alts-label">Alternative</div>
+        <div class="alt-row">
+          <div><div class="alt-horse">A Piece Of Heaven</div><div class="alt-meta">Sporting Life win pick · 15/2 bet365</div></div>
+          <span class="alt-odds">15/2</span>
+          <span class="alt-meta">Win</span>
+          <button class="alt-add" onclick="addBet('A Piece Of Heaven','18:10 Queen Alexandra','15/2','win',5)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Result:</span>
+        <input class="result-input" id="res-r7" placeholder="Winner…">
+        <button class="result-btn" onclick="logResult('r7')">Log</button>
+        <span class="result-badge" id="rbadge-r7" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ BETSLIP ══════════════════════════════ -->
+  <div class="slip-section">
+    <div class="slip-header-row">
+      <span class="slip-title">Your Betslip</span>
+      <span class="slip-count" id="slip-count">0 bets</span>
+    </div>
+    <div class="slip-box">
+      <div class="slip-body" id="slip-body">
+        <div class="slip-empty">No bets yet — hit <strong>+ Add to Slip</strong> on any race above.</div>
+      </div>
+      <div class="slip-footer">
+        <div class="slip-totals">
+          Staked: <strong id="ft-staked">£0.00</strong> &nbsp;·&nbsp; Returns: <strong id="ft-returns">£0.00</strong>
+        </div>
+        <button class="clear-btn" onclick="clearAll()">Clear all</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="disclaimer">Tips from William Hill News (Steve Mullington), Paddy Power News (Jason Weaver), Sporting Life/ITV (Ben Linfoot), Hollywoodbets (Neil Morrice). Odds approximate at time of research — check live prices before placing. Returns are illustrative. Please bet responsibly — <a href="https://www.gamcare.org.uk">GamCare.org.uk</a> · 0808 8020 133.</p>
+
+</main>
+
+<script>
+// ── CLOCK & COUNTDOWN ─────────────────────────────
+const RACE_TIMES = [
+  { id:'r1', label:'14:30 Chesham',    h:14, m:30 },
+  { id:'r2', label:'15:05 Hardwicke', h:15, m:5  },
+  { id:'r3', label:'15:40 Jubilee G1',h:15, m:40 },
+  { id:'r4', label:'16:20 Jersey',    h:16, m:20 },
+  { id:'r5', label:'17:00 Wokingham', h:17, m:0  },
+  { id:'r6', label:'17:35 Golden Gates',h:17,m:35},
+  { id:'r7', label:'18:10 Queen Alexandra',h:18,m:10},
+];
+
+function nowBST() {
+  return new Date(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London' }));
+}
+
+function tick() {
+  const now = nowBST();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + ' BST';
+
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  let nextRace = null;
+
+  RACE_TIMES.forEach(r => {
+    const rMin = r.h * 60 + r.m;
+    const el = document.getElementById(r.id);
+    if (nowMins >= rMin + 20) {
+      el.classList.add('past');
+      el.classList.remove('next');
+    } else if (!nextRace) {
+      nextRace = { ...r, rMin };
+    }
+  });
+
+  // Highlight next race
+  RACE_TIMES.forEach(r => document.getElementById(r.id).classList.remove('next'));
+
+  if (nextRace) {
+    document.getElementById(nextRace.id).classList.add('next');
+    document.getElementById('next-label').textContent = '▶ Next: ' + nextRace.label;
+
+    const secsUntil = (nextRace.rMin * 60 + nextRace.m_sec||0) -
+      (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds());
+    const diff = (nextRace.h*3600 + nextRace.m*60) - (now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds());
+    if (diff > 0) {
+      const hh = Math.floor(diff/3600);
+      const mm = Math.floor((diff%3600)/60);
+      const ss = diff % 60;
+      document.getElementById('countdown').textContent =
+        (hh > 0 ? hh+'h ' : '') + mm + 'm ' + String(ss).padStart(2,'0') + 's';
+    } else {
+      document.getElementById('countdown').textContent = 'OFF';
+    }
+  } else {
+    document.getElementById('next-label').textContent = '✓ Meeting complete';
+    document.getElementById('countdown').textContent = '';
+  }
+}
+tick();
+setInterval(tick, 1000);
+
+// ── TOGGLE ────────────────────────────────────────
+function toggle(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── BET DATA ──────────────────────────────────────
+let bets = [];
+
+function fracToDec(f) {
+  if (!f) return 1;
+  const p = String(f).split('/');
+  return p.length === 2 ? parseFloat(p[0])/parseFloat(p[1]) + 1 : parseFloat(f) + 1;
+}
+
+function addPick(raceId, horse, race, odds, type) {
+  const stake = parseFloat(document.getElementById('stake-' + raceId).value) || 10;
+  bets = bets.filter(b => b.race !== race); // one bet per race
+  bets.push({ id: Date.now(), horse, race, odds, type, stake });
+  document.getElementById('btn-' + raceId).disabled = true;
+  document.getElementById('added-' + raceId).style.display = 'inline';
+  renderSlip();
+  recalc();
+  document.querySelector('.slip-section').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function addBet(horse, race, odds, type, stake) {
+  bets.push({ id: Date.now(), horse, race, odds, type, stake });
+  renderSlip();
+  recalc();
+}
+
+function removeBet(id) {
+  const b = bets.find(x => x.id === id);
+  if (b) {
+    // Re-enable the add button if it was a pick
+    RACE_TIMES.forEach((r, i) => {
+      const btn = document.getElementById('btn-r'+(i+1));
+      const added = document.getElementById('added-r'+(i+1));
+      if (btn && added) {
+        const remaining = bets.filter(x => x.id !== id && x.race === b.race);
+        if (remaining.length === 0) {
+          btn.disabled = false;
+          added.style.display = 'none';
+        }
+      }
+    });
+  }
+  bets = bets.filter(x => x.id !== id);
+  renderSlip();
+  recalc();
+}
+
+function clearAll() {
+  bets = [];
+  for (let i=1;i<=7;i++) {
+    const btn = document.getElementById('btn-r'+i);
+    const added = document.getElementById('added-r'+i);
+    if (btn) btn.disabled = false;
+    if (added) added.style.display = 'none';
+  }
+  renderSlip();
+  recalc();
+}
+
+function renderSlip() {
+  const body = document.getElementById('slip-body');
+  document.getElementById('slip-count').textContent = bets.length + (bets.length===1?' bet':' bets');
+  if (!bets.length) {
+    body.innerHTML = '<div class="slip-empty">No bets yet — hit <strong>+ Add to Slip</strong> on any race above.</div>';
+    return;
+  }
+  body.innerHTML = bets.map(b => {
+    const dec = fracToDec(b.odds);
+    const mult = b.type==='ew' ? 2 : 1;
+    const totalStake = b.stake * mult;
+    const ret = b.type==='win'
+      ? (b.stake * dec).toFixed(2)
+      : ((b.stake * dec / 2) + b.stake * 0.2).toFixed(2); // rough e/w estimate
+    return `<div class="slip-item">
+      <div><div class="slip-horse">${b.horse}</div><div class="slip-race">${b.race}</div></div>
+      <span class="slip-badge ${b.type==='win'?'sb-win':'sb-ew'}">${b.type==='win'?'Win':'E/W'}</span>
+      <span style="font-family:var(--mono);font-size:.78rem;color:var(--muted)">${b.odds}</span>
+      <span class="slip-stake">£${totalStake.toFixed(2)}</span>
+      <span class="slip-returns">→ £${ret}</span>
+      <button class="slip-rm" onclick="removeBet(${b.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function recalc() {
+  let staked = 0, returns = 0;
+  bets.forEach(b => {
+    const dec = fracToDec(b.odds);
+    const mult = b.type==='ew' ? 2 : 1;
+    staked += b.stake * mult;
+    returns += b.type==='win' ? b.stake*dec : (b.stake*dec/2)+(b.stake*0.2);
+  });
+  document.getElementById('bk-staked').textContent = '£'+staked.toFixed(2);
+  document.getElementById('bk-returns').textContent = '£'+returns.toFixed(2);
+  const pl = returns - staked;
+  const plEl = document.getElementById('bk-pl');
+  plEl.textContent = (pl>=0?'+':'')+'£'+Math.abs(pl).toFixed(2);
+  plEl.className = 'bk-val ' + (pl>0?'pos':pl<0?'neg':'');
+  document.getElementById('ft-staked').textContent = '£'+staked.toFixed(2);
+  document.getElementById('ft-returns').textContent = '£'+returns.toFixed(2);
+}
+
+// ── RESULTS ──────────────────────────────────────
+function logResult(raceId) {
+  const val = document.getElementById('res-'+raceId).value.trim();
+  if (!val) return;
+  const badge = document.getElementById('rbadge-'+raceId);
+  badge.textContent = '🏁 ' + val;
+  badge.className = 'result-badge r-won';
+  badge.style.display = 'inline-block';
+  document.getElementById(raceId).classList.add('past');
+  document.getElementById(raceId).classList.remove('next');
+}
+
+renderSlip();
+recalc();
+</script>
+</body>
+</html>
